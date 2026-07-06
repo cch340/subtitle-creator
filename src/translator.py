@@ -6,7 +6,7 @@ from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 
 class Translator:
-    def __init__(self, model_name: str = "facebook/nllb-200-distilled-600M"):
+    def __init__(self, model_name: str = "facebook/nllb-200-distilled-1.3B"):
         import torch
 
         try:
