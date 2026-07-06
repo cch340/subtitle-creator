@@ -52,6 +52,11 @@ class Subtitler:
             if progress and total:
                 progress("transcribe", min(seg.end / total, 1.0))
 
+        if not originals:
+            for lang in targets:
+                result["errors"][lang] = "No speech detected in audio"
+            return result
+
         try:
             src_nllb = whisper_to_nllb(info.language)
         except KeyError:
