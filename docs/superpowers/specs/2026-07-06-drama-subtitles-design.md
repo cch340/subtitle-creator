@@ -24,7 +24,7 @@ Two local models, one pipeline. Both run on the GPU; both are downloaded once an
 - Bundles audio decoding (via its dependencies), so a separate system ffmpeg install is **not required**.
 - **Language auto-detection:** the app does not ask the user to pick Korean vs Japanese; Whisper detects it. The detected language tells Step 2 the source language.
 
-**Step 2 — Translation:** NLLB-200 (Meta's "No Language Left Behind"), distilled-600M variant, run via CTranslate2 (same runtime as Step 1, so the GPU stack stays unified).
+**Step 2 — Translation:** NLLB-200 (Meta's "No Language Left Behind"), distilled-600M variant, run via HuggingFace Transformers + PyTorch. PyTorch has official GPU support for the RTX 5070 (Blackwell), making it the most reliable local GPU path on this hardware.
 - Translates each transcribed segment from the detected source (Korean `kor_Hang` / Japanese `jpn_Jpan`) into the selected target language(s): English (`eng_Latn`) and/or Chinese (`zho_Hans`).
 - Fully offline. Segment timestamps from Step 1 are preserved; only the text is translated.
 - NLLB is used for **all** target languages (including English) for a single consistent code path.
