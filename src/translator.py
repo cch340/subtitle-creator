@@ -29,7 +29,7 @@ class Translator:
         bos = self.tokenizer.convert_tokens_to_ids(tgt_lang_nllb)
 
         out = []
-        batch_size = 16
+        batch_size = 32
         for i in range(0, len(texts), batch_size):
             chunk = texts[i : i + batch_size]
             inputs = self.tokenizer(

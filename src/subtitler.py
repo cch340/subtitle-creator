@@ -10,7 +10,7 @@ from src.lang import whisper_to_nllb, nllb_code
 
 
 class Subtitler:
-    def __init__(self, model_size: str = "large-v3"):
+    def __init__(self, model_size: str = "large-v3-turbo"):
         self.model_size = model_size
         self.model = None
         self.translator = None
@@ -40,8 +40,10 @@ class Subtitler:
             "detected": None,
         }
 
+        # vad_filter skips non-speech (music/silence): faster and avoids
+        # hallucinated subtitles over silent stretches common in dramas.
         segments_iter, info = self.model.transcribe(
-            video_path, task="transcribe"
+            video_path, task="transcribe", vad_filter=True
         )
         result["detected"] = info.language
         total = info.duration or 0.0
