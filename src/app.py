@@ -76,6 +76,19 @@ class App:
         self.status.insert("end", text + "\n")
         self.status.see("end")
         self.status.configure(state="disabled")
+        self._last_was_progress = False
+
+    def set_progress(self, text):
+        """Update an in-place progress line instead of appending a new one."""
+        self.status.configure(state="normal")
+        if getattr(self, "_last_was_progress", False):
+            # Remove the previous progress line (the last real line before the
+            # trailing empty line) so progress updates in place, not spammed.
+            self.status.delete("end-2l linestart", "end-1l linestart")
+        self.status.insert("end", text + "\n")
+        self.status.see("end")
+        self.status.configure(state="disabled")
+        self._last_was_progress = True
 
     def selected_targets(self):
         return [c for c in lang.TARGETS if self.lang_vars[c].get()]
@@ -104,8 +117,14 @@ class App:
             name = Path(video).name
             self.msg_queue.put(("log", f"Processing: {name}"))
 
+            last_pct = {}
+
             def progress(stage, frac, name=name):
-                self.msg_queue.put(("log", f"  {name}: {stage} {int(frac*100)}%"))
+                pct = int(frac * 100)
+                if last_pct.get(stage) == pct:
+                    return  # only emit when the whole-percent value changes
+                last_pct[stage] = pct
+                self.msg_queue.put(("progress", f"  {name}: {stage} {pct}%"))
 
             try:
                 res = self.subtitler.process(video, targets, progress=progress)
@@ -123,6 +142,8 @@ class App:
                 kind, payload = self.msg_queue.get_nowait()
                 if kind == "log":
                     self.log(payload)
+                elif kind == "progress":
+                    self.set_progress(payload)
         except queue.Empty:
             pass
         self.root.after(100, self.poll_messages)
